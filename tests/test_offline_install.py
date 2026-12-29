@@ -23,19 +23,14 @@ def test_vendored_wheel_installs_offline(tmp_path: Path) -> None:
             str(WHEEL),
         ]
     )
-    env = dict(**{k: v for k, v in __import__("os").environ.items()})
-    env["PYTHONPATH"] = str(target)
-    out = subprocess.check_output(
-        [sys.executable, "-c", "import mitos, mitos.plain, mitos.curses_ui; print(mitos.__version__)"],
-        text=True,
-        env=env,
+    probe = (
+        "import sys\n"
+        f"sys.path.insert(0, {str(target)!r})\n"
+        "import mitos, mitos.plain, mitos.curses_ui\n"
+        "print(mitos.__version__)\n"
+        "print('textual' in sys.modules)\n"
     )
-    assert "0.1.0" in out
-    textual = subprocess.run(
-        [sys.executable, "-c", "import textual"],
-        check=False,
-        capture_output=True,
-        text=True,
-        env=env,
-    )
-    assert textual.returncode != 0
+    out = subprocess.check_output([sys.executable, "-c", probe], text=True)
+    lines = [line.strip() for line in out.splitlines() if line.strip()]
+    assert lines[0] == "0.1.0"
+    assert lines[1] == "False"

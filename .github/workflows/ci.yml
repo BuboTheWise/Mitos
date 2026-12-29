@@ -19,9 +19,9 @@ jobs:
         run: python -m pytest -q
       - name: Core imports without Textual
         run: python -c "import mitos, mitos.plain, mitos.curses_ui, mitos.cli; print(mitos.__version__)"
+      - name: Offline vendored wheel
+        run: python -m pytest -q tests/test_offline_install.py
       - name: Optional Textual extra
         run: python -m pip install -e ".[textual]" && python -c "from mitos.textual_ui import textual_available; assert textual_available()"
       - name: Contract dump
         run: python -m mitos contract | python -c "import json,sys; d=json.load(sys.stdin); assert d['schema']=='mitos-interface/1'"
-      - name: Offline vendored wheel
-        run: python -m pytest -q tests/test_offline_install.py
