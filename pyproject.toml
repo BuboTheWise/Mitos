@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mitos"
+version = "0.1.0"
+description = "Ariadne's thread: unified TUI contract for BuboTheWise tools, stdlib-first for BC-250 Pithos boxes"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "BuboTheWise", email = "bubo.the.wise@gmail.com" }]
+dependencies = []
+
+[project.optional-dependencies]
+textual = ["textual>=0.86,<9"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+mitos = "mitos.cli:main"
+mitos-example = "mitos.example:main"
+
+[project.urls]
+Homepage = "https://github.com/BuboTheWise/Mitos"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mitos = ["py.typed", "interface.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

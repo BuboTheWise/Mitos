@@ -1,0 +1,155 @@
+{
+  "schema": "mitos-interface/1",
+  "package_version": "0.1.0",
+  "step_statuses": [
+    "pending",
+    "active",
+    "done",
+    "stale",
+    "failed",
+    "blocked",
+    "review"
+  ],
+  "next_kinds": [
+    "run_step",
+    "review",
+    "confirm",
+    "fix",
+    "wait",
+    "done"
+  ],
+  "next_action_required": [
+    "schema",
+    "kind",
+    "step_id",
+    "title",
+    "what",
+    "how_many",
+    "eta_s",
+    "why",
+    "command",
+    "needs_confirm",
+    "destructive",
+    "keys"
+  ],
+  "key_bindings": [
+    {
+      "key": "enter",
+      "label": "Run next action",
+      "scope": "guided"
+    },
+    {
+      "key": "s",
+      "label": "Run current step only",
+      "scope": "guided"
+    },
+    {
+      "key": "r",
+      "label": "Redo marked items",
+      "scope": "expert"
+    },
+    {
+      "key": "l",
+      "label": "Toggle raw log",
+      "scope": "guided"
+    },
+    {
+      "key": "q",
+      "label": "Detach, keep job running",
+      "scope": "guided"
+    },
+    {
+      "key": "x",
+      "label": "Stop job",
+      "scope": "expert"
+    },
+    {
+      "key": "f",
+      "label": "Refresh from disk",
+      "scope": "expert"
+    },
+    {
+      "key": "?",
+      "label": "Help",
+      "scope": "guided"
+    },
+    {
+      "key": "space",
+      "label": "Mark or unmark item",
+      "scope": "expert"
+    },
+    {
+      "key": "1-9",
+      "label": "Switch numbered step",
+      "scope": "expert"
+    }
+  ],
+  "footer_rules": {
+    "show_only_valid_keys": true,
+    "label_in_words": true,
+    "never_color_alone": true
+  },
+  "help_must_state": "s runs only the current step and never chains steps",
+  "update_banner": {
+    "on_launch": true,
+    "auto_update": false,
+    "show_exact_command": true
+  },
+  "plain_mode": {
+    "flag": "--plain",
+    "linear": true,
+    "screen_reader": true,
+    "phone_ssh": true
+  },
+  "theme_rules": {
+    "name": "mitos-high-contrast",
+    "never_color_alone": true,
+    "status_words": true
+  },
+  "next_json_schema": {
+    "schema": "mitos-next/1",
+    "required": [
+      "schema",
+      "kind",
+      "step_id",
+      "title",
+      "what",
+      "how_many",
+      "eta_s",
+      "why",
+      "command",
+      "needs_confirm",
+      "destructive",
+      "keys",
+      "tool",
+      "active_step",
+      "steps"
+    ]
+  },
+  "log_summary_format": {
+    "default": "human",
+    "raw_toggle_key": "l",
+    "fields": [
+      "headline",
+      "progress",
+      "eta",
+      "failures"
+    ]
+  },
+  "screens": [
+    "confirm",
+    "review",
+    "failure_group",
+    "help"
+  ],
+  "inheritance": {
+    "base_class": "MitosApp",
+    "tool_supplies": [
+      "StepAdapter",
+      "NextActionEngine",
+      "RemedyRegistry",
+      "LogParser"
+    ],
+    "app_code_stays_in_tool_repo": true
+  }
+}
