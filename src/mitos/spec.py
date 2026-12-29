@@ -58,6 +58,7 @@ KEY_BINDINGS: tuple[dict[str, str], ...] = (
     {"key": "?", "label": "Help", "scope": "guided"},
     {"key": "space", "label": "Mark or unmark item", "scope": "expert"},
     {"key": "1-9", "label": "Switch numbered step", "scope": "expert"},
+    {"key": "Y", "label": "Yolo run", "scope": "guided"},
 )
 
 FOOTER_RULES = {
@@ -103,7 +104,42 @@ SCREENS = (
     "review",
     "failure_group",
     "help",
+    "yolo_confirm",
 )
+
+YOLO_RUN = {
+    "user_facing_name": "Yolo run",
+    "implemented": False,
+    "key": "Y",
+    "confirm_start_key": "y",
+    "cancel": "any other key",
+    "best_effort": True,
+    "skip_review_gates": True,
+    "never_reroll_passing_non_stale": True,
+    "budget_flag": "--budget",
+    "budget_example": "8h",
+    "stop_after_current_unit": True,
+    "detached_job": True,
+    "report_path": "<out>/yolo-report.json",
+    "cli": "<tool> yolo <input> [--budget] [--json]",
+    "renderers": ["curses", "plain"],
+    "stdlib_only": True,
+    "conformance_cases": [
+        "Y opens confirm and does not start work",
+        "y starts; any other key cancels",
+        "plan starts at the first step that needs work",
+        "passing non-stale work is not rerolled",
+        "review-only steps are skipped and recorded",
+        "best-effort is enabled",
+        "ETA over budget is reported before start",
+        "budget stop happens after the current unit",
+        "one detached job survives quit and reattach",
+        "resume keeps finished work",
+        "yolo-report.json is atomic and matches TUI and next --json",
+        "tool yolo --json matches the report schema",
+        "curses and plain both support confirm, budget warning, and end report",
+    ],
+}
 
 
 def contract_dict() -> dict[str, Any]:
@@ -122,6 +158,7 @@ def contract_dict() -> dict[str, Any]:
         "next_json_schema": dict(NEXT_JSON_SCHEMA),
         "log_summary_format": dict(LOG_SUMMARY_FORMAT),
         "screens": list(SCREENS),
+        "yolo_run": dict(YOLO_RUN),
         "inheritance": {
             "base_class": "MitosApp",
             "tool_supplies": [

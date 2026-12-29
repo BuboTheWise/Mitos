@@ -60,6 +60,31 @@ Core modules (spec, engine, remedies, logs, jobs, update check, `next --json`, c
 15. Atomic checkpointing (temp file, fsync, replace).
 16. The same engine is exposed as `<tool> next --json` so a ~9B Hermes agent follows the identical path.
 
+## Yolo run
+
+User-facing name: **Yolo run**. This is an unattended run action. It is specified here and is not implemented in v0.1.0.
+
+1. Key `Y` (capital) opens a confirm screen. The screen lists the planned steps and items, gives an ETA, and warns that review is skipped. `y` starts the run. Any other key cancels.
+2. Planning walks the adapter steps in order, starting at the first step that needs work. Each step uses that step's existing start action with best-effort enabled. Passing, non-stale work is never rerolled. A step that is only a review gate is skipped and recorded as skipped.
+3. An optional time budget (`--budget 8h`, also settable on the confirm screen) is compared with the ETA before start. If the ETA exceeds the budget, the confirm screen says so. When the budget is spent, the run stops cleanly after the current unit (shot or take), never mid-unit.
+4. The run is one detached job using the existing job and reattach mechanism. It survives quit, SSH drop, and laptop reboot. After a power loss it resumes from the last checkpointed unit and does not overwrite finished work.
+5. The end report is written atomically to `<out>/yolo-report.json` and shown in the TUI and in `next --json`. Per step it records passed, failed, and skipped counts, failures grouped by cause with the remedy, total time, and the final artifact path.
+6. CLI parity: `<tool> yolo <input> [--budget] [--json]`, so a Hermes agent can trigger the same run.
+7. Baseline is the BC-250. The action is stdlib only. The curses and plain renderers must support it.
+8. Conformance cases, described here and not implemented yet:
+   - `Y` opens the confirm screen and does not start work.
+   - `y` starts; `n`, Escape, and any other key cancel.
+   - The plan starts at the first step that needs work and never rerolls a passing non-stale item.
+   - A review-only step is skipped and appears as skipped in the report.
+   - Best-effort is enabled for each started step.
+   - `--budget` below the ETA is reported before start.
+   - Budget exhaustion stops after the current unit.
+   - Quit or reattach leaves one detached job.
+   - Resume after interrupt continues from the last checkpoint and keeps finished work.
+   - `yolo-report.json` is written atomically and matches the TUI and `next --json` report.
+   - `<tool> yolo --json` returns the same plan and report schema.
+   - curses and `--plain` both show the confirm screen, budget warning, and end report.
+
 ## Next-action schema
 
 `mitos-next/1` requires: `schema`, `kind`, `step_id`, `title`, `what`, `how_many`, `eta_s`, `why`, `command`, `needs_confirm`, `destructive`, `keys`, plus `tool`, `active_step`, and `steps`.
@@ -75,6 +100,7 @@ Core modules (spec, engine, remedies, logs, jobs, update check, `next --json`, c
 | q | Detach, keep job running |
 | x | Stop job |
 | ? | Help |
+| Y | Yolo run |
 
 Tools keep their expert keys. The footer shows only keys that are valid now.
 
