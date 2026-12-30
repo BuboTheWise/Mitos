@@ -82,6 +82,11 @@
       "key": "1-9",
       "label": "Switch numbered step",
       "scope": "expert"
+    },
+    {
+      "key": "Y",
+      "label": "Yolo run",
+      "scope": "guided"
     }
   ],
   "footer_rules": {
@@ -140,8 +145,45 @@
     "confirm",
     "review",
     "failure_group",
-    "help"
+    "help",
+    "yolo_confirm"
   ],
+  "yolo_run": {
+    "user_facing_name": "Yolo run",
+    "implemented": false,
+    "key": "Y",
+    "confirm_start_key": "y",
+    "cancel": "any other key",
+    "best_effort": true,
+    "skip_review_gates": true,
+    "never_reroll_passing_non_stale": true,
+    "budget_flag": "--budget",
+    "budget_example": "8h",
+    "stop_after_current_unit": true,
+    "detached_job": true,
+    "report_path": "<out>/yolo-report.json",
+    "cli": "<tool> yolo <input> [--budget] [--json]",
+    "renderers": [
+      "curses",
+      "plain"
+    ],
+    "stdlib_only": true,
+    "conformance_cases": [
+      "Y opens confirm and does not start work",
+      "y starts; any other key cancels",
+      "plan starts at the first step that needs work",
+      "passing non-stale work is not rerolled",
+      "review-only steps are skipped and recorded",
+      "best-effort is enabled",
+      "ETA over budget is reported before start",
+      "budget stop happens after the current unit",
+      "one detached job survives quit and reattach",
+      "resume keeps finished work",
+      "yolo-report.json is atomic and matches TUI and next --json",
+      "tool yolo --json matches the report schema",
+      "curses and plain both support confirm, budget warning, and end report"
+    ]
+  },
   "inheritance": {
     "base_class": "MitosApp",
     "tool_supplies": [
