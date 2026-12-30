@@ -193,5 +193,41 @@
       "LogParser"
     ],
     "app_code_stays_in_tool_repo": true
+  },
+  "hardware_status": {
+    "status": "planned",
+    "gpu_reader": "mitos.gpu.read_gpu_vitals",
+    "vendors": [
+      "amd",
+      "intel",
+      "nvidia"
+    ],
+    "shared_memory_label": "MEM",
+    "shared_below_vram_mib": 2048,
+    "engine_status_method": "MitosApp.engine_status",
+    "engine_status_fields": [
+      "engine",
+      "compute",
+      "profile",
+      "ready",
+      "limits",
+      "hint"
+    ],
+    "next_json_optional": "engine_status",
+    "shared_remedies": [
+      "ENGINE_MISSING",
+      "MODEL_MISSING",
+      "GPU_UNAVAILABLE",
+      "OUT_OF_MEMORY",
+      "ENGINE_TIMEOUT",
+      "ENGINE_FAILED"
+    ],
+    "classifier": "mitos.remedies.classify_engine_error",
+    "log_parsers": [
+      "WangpLogParser",
+      "SdcppLogParser",
+      "TqdmLogParser",
+      "AceCppLogParser"
+    ]
   }
 }

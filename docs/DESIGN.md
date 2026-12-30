@@ -125,6 +125,30 @@ After Mitos:
 - The side pane shows a human log summary. `l` reveals the raw log.
 - `opsis next --json` returns the same next action the banner shows.
 
+## Hardware status
+
+Specified, not implemented in v0.1.0. Tools render on CUDA, ROCm, Intel XPU, Vulkan or CPU, so the shared TUI shows which engine is in use and reads GPU stats without vendor tools.
+
+1. **Shared GPU reader.** `mitos.gpu` is the only GPU reader. Tools delete their own `ui_gpu.py` copies and import `read_gpu_vitals` and `format_gpu_vitals` from `mitos.gpu`. `read_gpu_vitals(root="/")` takes a root so tests can use fixture trees.
+2. **AMD and BC-250.** Read `gpu_busy_percent`, `mem_info_vram_*` and `mem_info_gtt_*` under `/sys/class/drm/card*/device/`, and `temp1_input` from the card's `hwmon`. When `mem_info_vram_total` is below 2 GiB, the card uses shared memory: report `mem_info_gtt_used` and `mem_info_gtt_total` with `shared: true`.
+3. **Intel.** For vendor `0x8086` on the `xe` or `i915` driver, report `vendor: intel`. With no dedicated memory counters, report system memory in use (`MemTotal - MemAvailable` from `/proc/meminfo`) with `shared: true`. Leave `util_pct` out when sysfs has none.
+4. **Format.** Shared memory reads `MEM 6000/14000 MB [OK]` instead of `VRAM`. Missing fields are left out. The 90% `HIGH` mark is unchanged.
+5. **Engine line.** `MitosApp.engine_status()` returns `None` (default) or `{engine, compute, profile, ready, limits, hint}`. `limits` is a list of short strings. `mitos.gpu.format_engine_status` renders `Engine sdcpp on vulkan (bc250-16g) | limits: 480p, no lip-sync`, or `Engine NOT READY: <hint>`. It sits on the line above the GPU line in every renderer. `None` hides it. The method reads config and files only and never starts an engine.
+6. **Next action.** `next --json` carries the same object as optional `engine_status`, so an agent sees the limits too.
+7. **Shared remedies.** `RemedyRegistry` starts with these codes. A tool may override any of them.
+
+| Code | Summary | Action |
+|---|---|---|
+| `ENGINE_MISSING` | The render engine is not installed. | Run the tool's bootstrap, then retry. |
+| `MODEL_MISSING` | A model file is missing. | Run bootstrap again to fetch missing models. |
+| `GPU_UNAVAILABLE` | The GPU compute backend did not start. | Run doctor and check the GPU driver. |
+| `OUT_OF_MEMORY` | The render ran out of memory. | Unload other models, lower quality, then retry. |
+| `ENGINE_TIMEOUT` | The render took too long. | Lower quality or raise the timeout, then retry. |
+| `ENGINE_FAILED` | The engine exited with an error. | Press l for the raw log. |
+
+8. **Error mapping.** `mitos.remedies.classify_engine_error(text) -> str` maps engine output to one of those codes, case-insensitively, first match wins: `out of memory`, `outofmemory`, `failed to allocate`, `cannot allocate` give `OUT_OF_MEMORY`; `timed out`, `timeout` give `ENGINE_TIMEOUT`; `no vulkan`, `no cuda`, `device lost`, `hip error`, `cuda error` give `GPU_UNAVAILABLE`; `model not found`, `checkpoint` with `missing` give `MODEL_MISSING`; anything else gives `ENGINE_FAILED`.
+9. **Progress parsers.** `mitos.logs` adds three parsers beside `WangpLogParser`, all returning `step` and `steps`: `SdcppLogParser` for `|===>   | 2/3 - 10.0s/it`, `TqdmLogParser` for `50%|#####     | 10/20 [` (ComfyUI and ACE-Step), and `AceCppLogParser` for `[DiT] Step 3/8 t=0.500`. ANSI escapes are stripped first. Tools return the parser for the active engine from `log_parsers()`.
+
 ## Python floor
 
 Pithos ships CPython 3.14 on CachyOS. Mitos requires Python `>=3.10` so the same package also runs on the Opsis and Melos floors, and installs on the Pithos system interpreter.
